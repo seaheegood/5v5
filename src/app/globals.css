@@ -68,6 +68,19 @@
     @apply cursor-pointer touch-manipulation select-none;
   }
 
+  /*
+   * iOS 26 홈 화면 앱 버그(WebKit 301108): viewport-fit=cover + black-translucent 상태바면
+   * 실행 직후 뷰포트가 상태바 높이(47~59pt)만큼 짧게 잡혀, 하단 탭바·바텀 시트 같은 fixed 요소가
+   * 바닥에서 떠 있다가 첫 스크롤 뒤에야 제자리로 간다. 문서를 화면 높이(lvh)까지 늘려 두면 iOS 가
+   * 처음부터 전체 높이로 잡는다. min() 은 상태바가 불투명할 때 그만큼 스크롤이 생기는 걸 막는다.
+   * 홈 화면 앱에만 적용되고, 아이콘을 다시 추가할 필요는 없다.
+   */
+  @media (display-mode: standalone) {
+    html {
+      min-height: min(100lvh, calc(100% + env(safe-area-inset-top)));
+    }
+  }
+
   /* 누름 효과: 모든 버튼/링크가 눌리는 순간 살짝 줄어들고 흐려진다 (iOS 는 PressFeedback 필요) */
   button,
   a {
