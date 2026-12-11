@@ -4,9 +4,16 @@ import * as React from "react";
 import { Drawer as DrawerPrimitive } from "vaul";
 import { cn } from "@/lib/utils";
 
-/** shadcn/ui Drawer (vaul 기반 바텀 시트) */
+/**
+ * shadcn/ui Drawer (vaul 기반 바텀 시트)
+ *
+ * disablePreventScroll={false}: vaul 의 iOS 전용 스크롤 잠금을 끈다 (이름과 반대로 false 가 '끔').
+ * 켜져 있으면 홈 화면 앱(standalone)에서 시트 안을 누르는 순간 페이지가 원래 스크롤 위치로 튀었다가
+ * 돌아오고, iOS 는 손가락 아래 페이지가 움직인 탭을 취소해서 칩·입력칸·저장 버튼이 안 눌린다.
+ * 페이지가 길게 스크롤된 화면(예: 확정 티켓)일수록 잘 생긴다. 뒤 화면 스크롤은 Radix 모달이 계속 막는다.
+ */
 function Drawer(props: React.ComponentProps<typeof DrawerPrimitive.Root>) {
-  return <DrawerPrimitive.Root data-slot="drawer" {...props} />;
+  return <DrawerPrimitive.Root data-slot="drawer" disablePreventScroll={false} {...props} />;
 }
 
 const DrawerTrigger = DrawerPrimitive.Trigger;
