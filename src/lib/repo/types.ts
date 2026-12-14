@@ -49,6 +49,10 @@ export type SettingsRow = {
   stake_amount: number | null;
   start_override: number | null;
   pc_bang: string | null;
+  /** 코인 토스에서 이긴 팀 (진영 선택권) */
+  coin_winner: Team | null;
+  /** 블루 진영으로 가는 팀 */
+  blue_side_team: Team | null;
   updated_at: string;
   updater_nickname: string | null;
 };
@@ -133,6 +137,12 @@ export interface Repo {
   }): Promise<void>;
   /** 관리자 시작 시간 덮어쓰기 (null 이면 자동 확정으로 되돌림). 세팅 행이 없으면 만든다 */
   setStartOverride(date: string, startMin: number | null, updatedBy: string): Promise<void>;
+  /** 코인 토스 결과 저장. 이미 토스했으면 바꾸지 않고 false (동시에 두 명이 눌러도 한 번만). 세팅 행이 없으면 만든다 */
+  flipCoin(date: string, winner: Team, updatedBy: string): Promise<boolean>;
+  /** 블루 진영 팀 저장. 토스 전이거나, overwrite 가 아닌데 이미 골랐으면 false */
+  pickSide(date: string, blueSideTeam: Team, opts: { overwrite: boolean }): Promise<boolean>;
+  /** 진영 초기화 (토스 결과까지 지움) */
+  resetSide(date: string): Promise<void>;
 
   // ── time prefs (시작 시간 응답) ─────────
   listTimePrefs(dates: string[]): Promise<TimePrefRow[]>;

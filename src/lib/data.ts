@@ -82,6 +82,7 @@ async function loadCards(range: { from?: string; to?: string }, meId: string): P
         .filter((c) => c.play_date === date)
         .map((c) => ({ id: c.id, userId: c.user_id, nickname: c.nickname, body: c.body, createdAt: c.created_at })),
       results: results.get(date) ?? null,
+      side: { coinWinner: row?.coin_winner ?? null, blueSideTeam: row?.blue_side_team ?? null },
     };
   });
 }

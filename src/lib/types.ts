@@ -117,6 +117,16 @@ export type MatchCardData = {
   time: MatchTime;
   /** 종료된 매치만 존재 */
   results: MatchResults | null;
+  /** 진영 선택 (코인 토스 → 이긴 팀이 블루/레드 선택) */
+  side: MatchSide;
+};
+
+/** 블루/레드 진영. 10칸이 다 차면 코인 토스 → 이긴 팀이 진영을 고른다 */
+export type MatchSide = {
+  /** 코인 토스에서 이긴 팀 (진영 선택권). null 이면 토스 전 */
+  coinWinner: Team | null;
+  /** 블루 진영으로 가는 팀 (나머지 팀은 레드). null 이면 아직 안 고름 */
+  blueSideTeam: Team | null;
 };
 
 /** 개인 페이지의 경기 한 건 (종료된 매치) */

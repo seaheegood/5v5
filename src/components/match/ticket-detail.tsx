@@ -16,13 +16,14 @@ import { FinishSheet } from "./finish-sheet";
 import { MatchResults } from "./match-results";
 import { MatchSettingsSheet } from "./match-settings-sheet";
 import { ProgressGauge } from "./progress-gauge";
+import { SideSection } from "./side-section";
 import { SlotBoard } from "./slot-board";
 import { TEAM_STYLE } from "./team-style";
 import { TimeSection } from "./time-section";
 
 /**
  * 티켓 상세 (/ticket/[date]).
- * 상태·게이지 → 자리 10칸 → 시작 시간 → 방식·판돈·PC방 → 결과(종료 후) → 댓글 → 관리자 버튼
+ * 상태·게이지 → 자리 10칸 → 진영 → 시작 시간 → 방식·판돈·PC방 → 결과(종료 후) → 댓글 → 관리자 버튼
  * - 모집 중: 빈 칸에 들어가기, 댓글로 조율
  * - 10칸이 다 차면 시간 조율 중 → 10명 모두 시작 시간을 내면 확정
  * - 경기 당일부터 관리자가 승리팀을 골라 종료 (시간 확정과 무관)
@@ -97,6 +98,16 @@ export function TicketDetail({
         members={members}
         locked={locked}
         winner={results?.winner ?? null}
+      />
+
+      {/* 진영: 10칸이 다 차면 코인 토스 → 이긴 팀이 블루/레드 선택 */}
+      <SideSection
+        date={card.date}
+        side={card.side}
+        participants={card.participants}
+        full={full}
+        me={me}
+        locked={locked}
       />
 
       {/* 시작 시간 조율 (종료된 매치는 확정 시간이 있을 때만 보기) */}
