@@ -125,6 +125,9 @@ create table if not exists public.match_settings (
   -- 관리자가 덮어쓴 시작 시간 (분 단위 600=10:00 ~ 1560=다음날 02:00). null 이면 응답으로 자동 확정
   start_override smallint check (start_override between 600 and 1560 and start_override % 30 = 0),
   pc_bang       text check (char_length(pc_bang) <= 40),
+  -- 진영: 코인 토스에서 이긴 팀(선택권), 블루 진영으로 가는 팀 (값: blue = 1팀, red = 2팀). null 이면 아직
+  coin_winner    text check (coin_winner in ('blue', 'red')),
+  blue_side_team text check (blue_side_team in ('blue', 'red')),
   updated_by    uuid references public.users (id) on delete set null,
   created_at    timestamptz not null default now(),
   updated_at    timestamptz not null default now()
@@ -146,6 +149,10 @@ alter table public.match_settings add column if not exists start_override smalli
   check (start_override between 600 and 1560 and start_override % 30 = 0);
 alter table public.match_settings add column if not exists pc_bang text
   check (char_length(pc_bang) <= 40);
+alter table public.match_settings add column if not exists coin_winner text
+  check (coin_winner in ('blue', 'red'));
+alter table public.match_settings add column if not exists blue_side_team text
+  check (blue_side_team in ('blue', 'red'));
 
 drop trigger if exists match_settings_set_updated_at on public.match_settings;
 create trigger match_settings_set_updated_at

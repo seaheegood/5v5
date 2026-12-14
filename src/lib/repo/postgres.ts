@@ -177,7 +177,7 @@ export function createPostgresRepo(sql: () => NeonQueryFunction<false, false>): 
       if (dates.length === 0) return [];
       return (await sql()`
         select m.play_date::text, m.match_format, m.stake_amount, m.start_override, m.pc_bang,
-               m.updated_at::text, u.nickname as updater_nickname
+               m.coin_winner, m.blue_side_team, m.updated_at::text, u.nickname as updater_nickname
         from match_settings m
         left join users u on u.id = m.updated_by
         where m.play_date = any(${dates}::date[])`) as SettingsRow[];
@@ -202,6 +202,31 @@ export function createPostgresRepo(sql: () => NeonQueryFunction<false, false>): 
         values (${date}, null, ${startMin}, ${updatedBy})
         on conflict (play_date)
         do update set start_override = excluded.start_override, updated_by = excluded.updated_by`;
+    },
+
+    async flipCoin(date, winner, updatedBy) {
+      // 세팅 행이 없으면 방식·판돈 미정으로 만든다. 이미 토스했으면 아무것도 안 바뀐다
+      const rows = await sql()`
+        insert into match_settings (play_date, match_format, coin_winner, updated_by)
+        values (${date}, null, ${winner}, ${updatedBy})
+        on conflict (play_date)
+        do update set coin_winner = excluded.coin_winner
+        where match_settings.coin_winner is null
+        returning play_date`;
+      return rows.length > 0;
+    },
+
+    async pickSide(date, blueSideTeam, { overwrite }) {
+      const rows = await sql()`
+        update match_settings set blue_side_team = ${blueSideTeam}
+        where play_date = ${date} and coin_winner is not null
+          and (${overwrite}::boolean or blue_side_team is null)
+        returning play_date`;
+      return rows.length > 0;
+    },
+
+    async resetSide(date) {
+      await sql()`update match_settings set coin_winner = null, blue_side_team = null where play_date = ${date}`;
     },
 
     // ── time prefs (시작 시간 응답) ─────────

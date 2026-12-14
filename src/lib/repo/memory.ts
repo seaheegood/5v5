@@ -38,6 +38,8 @@ type MatchSettingsRow = {
   stake_amount: number | null;
   start_override: number | null;
   pc_bang: string | null;
+  coin_winner: Team | null;
+  blue_side_team: Team | null;
   updated_by: string | null;
   updated_at: string;
 };
@@ -147,7 +149,13 @@ function seed(): Store {
     { play_date: addDays(today, -7), match_format: "단판", stake_amount: 30000, updated_by: users[2].id, updated_at: now },
     { play_date: addDays(today, 1), match_format: "3판 2선승제", stake_amount: 30000, updated_by: users[1].id, updated_at: now },
     { play_date: addDays(today, 8), match_format: "5판 3선승제", stake_amount: 50000, pc_bang: "강남 레드포스 PC방", updated_by: users[0].id, updated_at: now },
-  ] as Omit<MatchSettingsRow, "start_override" | "pc_bang">[]).map((m) => ({ start_override: null, pc_bang: null, ...m }));
+  ] as Omit<MatchSettingsRow, "start_override" | "pc_bang" | "coin_winner" | "blue_side_team">[]).map((m) => ({
+    start_override: null,
+    pc_bang: null,
+    coin_winner: null,
+    blue_side_team: null,
+    ...m,
+  }));
 
   // 지난 매치 종료 처리: 1팀 승, 자리 그대로 스냅샷
   const lastWeek = addDays(today, -7);
@@ -380,6 +388,8 @@ export const memoryRepo: Repo = {
           stake_amount: m.stake_amount,
           start_override: m.start_override,
           pc_bang: m.pc_bang,
+          coin_winner: m.coin_winner,
+          blue_side_team: m.blue_side_team,
           updated_at: m.updated_at,
           updater_nickname: nicknameOf(m.updated_by),
         }),
@@ -390,7 +400,7 @@ export const memoryRepo: Repo = {
     const now = new Date().toISOString();
     const existing = store().settings.find((m) => m.play_date === input.play_date);
     if (existing) Object.assign(existing, input, { updated_at: now });
-    else store().settings.push({ ...input, start_override: null, updated_at: now });
+    else store().settings.push({ ...input, start_override: null, coin_winner: null, blue_side_team: null, updated_at: now });
   },
 
   async setStartOverride(date, startMin, updatedBy) {
@@ -404,9 +414,44 @@ export const memoryRepo: Repo = {
         stake_amount: null,
         pc_bang: null,
         start_override: startMin,
+        coin_winner: null,
+        blue_side_team: null,
         updated_by: updatedBy,
         updated_at: now,
       });
+  },
+
+  async flipCoin(date, winner, updatedBy) {
+    const now = new Date().toISOString();
+    const existing = store().settings.find((m) => m.play_date === date);
+    if (existing) {
+      if (existing.coin_winner) return false;
+      Object.assign(existing, { coin_winner: winner, updated_at: now });
+    } else
+      store().settings.push({
+        play_date: date,
+        match_format: null,
+        stake_amount: null,
+        pc_bang: null,
+        start_override: null,
+        coin_winner: winner,
+        blue_side_team: null,
+        updated_by: updatedBy,
+        updated_at: now,
+      });
+    return true;
+  },
+
+  async pickSide(date, blueSideTeam, { overwrite }) {
+    const existing = store().settings.find((m) => m.play_date === date);
+    if (!existing?.coin_winner || (!overwrite && existing.blue_side_team)) return false;
+    Object.assign(existing, { blue_side_team: blueSideTeam, updated_at: new Date().toISOString() });
+    return true;
+  },
+
+  async resetSide(date) {
+    const existing = store().settings.find((m) => m.play_date === date);
+    if (existing) Object.assign(existing, { coin_winner: null, blue_side_team: null, updated_at: new Date().toISOString() });
   },
 
   // ── time prefs (시작 시간 응답) ─────────
